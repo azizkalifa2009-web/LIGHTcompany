@@ -1,26 +1,194 @@
 @import "tailwindcss";
 
+/* ==========================================================================
+   نظام تصميم LIGHT — مكان واحد لكل لون وحافة وظل في التطبيق
+   --------------------------------------------------------------------------
+   هوية الشركة: أصفر شمسي على رمادي فحمي. الأصفر لون إجراء ولون تمييز،
+   ولا يُستخدم كخلفية لمساحات واسعة لأنه يرهق العين في شاشة تشغيل تُفتح
+   ثماني ساعات يومياً.
+
+   لإعادة تلوين التطبيق كاملاً: غيّر --brand و --accent هنا،
+   وغيّر القيم نفسها في app.spec.ts تحت brand حتى يبقى المصدران متفقين.
+   ========================================================================== */
+
+/* الوضع الداكن يعمل بالصنف لا بتفضيل النظام، لأن المواصفة تطلب مبدّلاً
+   يتحكّم به المستخدم مع بقاء الافتراضي فاتحاً. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* الأسطح */
+  --canvas: #ffffff;
+  --canvas-soft: #f8fafc;
+  --canvas-soft-2: #f1f5f9;
+
+  /* الخطوط الفاصلة */
+  --hairline: #e2e8f0;
+  --hairline-strong: #94a3b8;
+
+  /* النص: ثلاث درجات لا أكثر */
+  --ink: #1f2937;
+  --body: #4b5563;
+  --mute: #6b7280;
+
+  /* الهوية */
+  --brand: #f5b700;
+  --brand-ink: #8a6708; /* نص مقروء فوق خلفية بلون الهوية المخفّف */
+  --brand-contrast: #1f2937; /* النص فوق الأصفر الكامل */
+  --accent: #facc15;
+  --secondary: #1f2937;
+
+  /* نغمات الحالة */
+  --good: #15803d;
+  --warn: #b45309;
+  --bad: #b91c1c;
+  --info: #1d4ed8;
+
+  --shadow-card: 0 0 0 1px rgb(15 23 42 / 0.04), 0 1px 2px rgb(15 23 42 / 0.04),
+    0 2px 6px -2px rgb(15 23 42 / 0.05);
+  --shadow-float: 0 0 0 1px rgb(15 23 42 / 0.05), 0 4px 10px -2px rgb(15 23 42 / 0.08),
+    0 12px 28px -8px rgb(15 23 42 / 0.1);
+}
+
+.dark {
+  --canvas: #1a2233;
+  --canvas-soft: #111827;
+  --canvas-soft-2: #232d40;
+
+  --hairline: #303c52;
+  --hairline-strong: #64748b;
+
+  --ink: #f1f5f9;
+  --body: #cbd5e1;
+  --mute: #94a3b8;
+
+  --brand: #f5b700;
+  --brand-ink: #fbd34d;
+  --brand-contrast: #111827;
+  --accent: #facc15;
+  --secondary: #e5e7eb;
+
+  /* درجات أفتح: النغمات الداكنة تفقد التباين على خلفية فحمية */
+  --good: #4ade80;
+  --warn: #fbbf24;
+  --bad: #f87171;
+  --info: #60a5fa;
+
+  --shadow-card: 0 0 0 1px rgb(255 255 255 / 0.06), 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-float: 0 0 0 1px rgb(255 255 255 / 0.08), 0 10px 30px -10px rgb(0 0 0 / 0.6);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --color-bg: var(--canvas-soft);
+  --color-surface: var(--canvas);
+  --color-inset: var(--canvas-soft-2);
+  --color-border: var(--hairline);
+  --color-border-strong: var(--hairline-strong);
+  --color-text: var(--ink);
+  --color-body: var(--body);
+  --color-muted: var(--mute);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-contrast: var(--brand-contrast);
+  --color-accent: var(--accent);
+  --color-secondary: var(--secondary);
+  --color-good: var(--good);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --color-info: var(--info);
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-sans: var(--font-arabic), var(--font-latin), system-ui, sans-serif;
+  /* الخط الأحادي من النظام: يُستخدم للمعرّفات والتسميات التقنية فقط،
+     ولا يستحق ملفاً إضافياً يُحمَّل مع كل صفحة. */
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --radius-card: 12px;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--canvas-soft);
+  color: var(--ink);
+  font-family: var(--font-arabic), var(--font-latin), system-ui, sans-serif;
+  /* الانتقال يجعل تبديل الوضع الداكن يبدو مقصوداً بدل وميض مفاجئ */
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* الأرقام في عمود واحد تصطف رأسياً — قراءة أسرع للمشرف */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* حلقة تركيز مرئية دائماً — الحد الأدنى لإمكانية الوصول، لا تحذفها */
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+::selection {
+  background: var(--brand);
+  color: var(--brand-contrast);
+}
+
+/* شريط تمرير أنحف داخل الجداول الطويلة */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--hairline-strong) transparent;
+}
+
+/* حركة دخول واحدة تُعاد استخدامها في البطاقات واللوحات */
+@keyframes light-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.rise {
+  animation: light-rise 0.28s ease-out both;
+}
+
+/* نبضة خفيفة للمؤشر اللحظي — دليل بصري على أن البيانات تتحدّث */
+@keyframes light-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.live-dot {
+  animation: light-pulse 1.6s ease-in-out infinite;
+}
+
+/* من يفضّل تقليل الحركة يحصل على واجهة ساكنة */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* الطباعة: صفحة التقرير تُطبع كملف PDF عبر متصفّح المستخدم */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff;
+    color: #000000;
+  }
+  .print-full {
+    width: 100% !important;
+    max-width: none !important;
+    padding: 0 !important;
+  }
 }

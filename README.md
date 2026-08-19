@@ -1,36 +1,92 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# LIGHT — نظام إدارة ومراقبة الطاقة الشمسية
 
-## Getting Started
+منصّة ويب عربية (RTL) لإدارة مشاريع الطاقة الشمسية: مشاريع، عملاء، أنظمة،
+ألواح، عاكسات، بطاريات، فنيون، صيانة، تنبيهات، تقارير، ومراقبة لحظية — في
+لوحة تحكّم واحدة.
 
-First, run the development server:
+> **كل البيانات اصطناعية.** نظام تدريبي، غير معتمد للاستخدام الإنتاجي.
+> راجع [`SECURITY-SIGNOFF.md`](SECURITY-SIGNOFF.md) قبل التفكير في أي بيانات حقيقية.
+
+## التشغيل
+
+```bash
+npm install
+```
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+افتح <http://localhost:3000> وسجّل الدخول بأحد حسابات العرض:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| الحساب | الدور | ما يراه |
+|---|---|---|
+| `admin` | مدير النظام | كل الشاشات والإعدادات |
+| `manager` | مدير تشغيل | المشاريع والعملاء والتقارير |
+| `engineer` | مهندس | المراقبة والصيانة |
+| `technician` | فني | التذاكر والتنبيهات فقط |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+كلمة المرور للجميع: `Light@2026`
 
-## Learn More
+لا تحتاج قاعدة بيانات ولا مفتاح ذكاء اصطناعي: التطبيق يعمل ببيانات اصطناعية
+في ذاكرة الخادم وبمزوّد ذكاء اصطناعي وهمي.
 
-To learn more about Next.js, take a look at the following resources:
+## أوامر تحتاجها
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npx tsc --noEmit
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm run lint
+```
 
-## Deploy on Vercel
+```bash
+npm run build
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+node evals/run.mjs
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## ماذا تعدّل
+
+**`app.spec.ts` وحده.** الجدول والنموذج والفلاتر والتحقق والـ API والبيانات
+الاصطناعية والمؤشرات كلها تُشتق منه. أضف حقلاً هناك، وسيظهر في ستة مواضع.
+
+التفاصيل الكاملة — البنية، عقود الـ API، سجل القرارات — في
+[`PROJECT.md`](PROJECT.md).
+
+## ما هو مبني
+
+- **12 شاشة** عربية RTL، متجاوبة، مع وضع داكن.
+- **REST API كامل** لعشرة كيانات: بحث، ترشيح، فرز، تقسيم صفحات، تحقق خادمي.
+- **أربعة أدوار** بصلاحيات مفروضة في الخادم لا في الواجهة.
+- **مراقبة لحظية** عبر Server-Sent Events.
+- **خريطة مشاريع** مرسومة بـ SVG بلا مزوّد خرائط ولا مفتاح.
+- **ستة تقارير** قابلة للترشيح والتصدير إلى CSV/Excel والطباعة كـ PDF.
+- **ميزة ذكاء اصطناعي واحدة** (فرز التنبيهات) مع تنقيح للبيانات، ومزوّد وهمي
+  يعمل بلا مفتاح، و5 حالات تقييم ذهبية.
+
+## الترقية لاحقاً
+
+التطبيق يقرأ مستواه من متغيّرات البيئة وحدها. انسخ `.env.example` إلى
+`.env.local` واملأ ما تحتاجه:
+
+| ما تريده | ما تضبطه |
+|---|---|
+| بيانات تبقى بعد إعادة التشغيل (محلياً) | `DATA_FILE=1` |
+| قاعدة بيانات حقيقية | `NEXT_PUBLIC_SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` |
+| نموذج لغوي حقيقي | `AI_GATEWAY_API_KEY` + `AI_MODEL` |
+| جلسات آمنة في النشر | `SESSION_SECRET` |
+
+لا شيء يُعدَّل في الشيفرة عند الترقية.
+
+## الحالة
+
+| المحطة | الدليل |
+|---|---|
+| الأنواع والمدقّق والبناء | نظيفة — راجع `TEST-CHECKLIST.md` |
+| الصلاحيات | مُختبرة بـ `curl` لكل دور |
+| التقييم | 4/5 (80%)، اجتاز العتبة |
+| النشر | لم يُنفَّذ بعد — الخطوات في `PROJECT.md` |

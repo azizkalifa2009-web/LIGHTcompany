@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# نموذج المتغيّرات يُرفع عمداً: لا يحتوي قيماً، ويوثّق ما يحتاجه المشروع
+!.env.example
+
+# بيانات وضع الملف المحلي — لا تُرفع
+/.data/
